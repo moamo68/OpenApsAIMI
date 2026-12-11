@@ -223,10 +223,13 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Préparer le SDK et le NDK Android
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools ndk;27.3.13750724'
+
       - name: Préparer Rust pour AIMI ML
-        run: |
-          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
-          sdkmanager --install "ndk;27.3.13750724"
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 
       - name: Build APKs
         env:
@@ -355,4 +358,5 @@ jobs:
       workflow_name: 'Branch CI'
       keep_runs: 30
       keep_threshold: 10
+
 
