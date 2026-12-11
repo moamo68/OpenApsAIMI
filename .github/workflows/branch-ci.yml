@@ -20,6 +20,10 @@ on:
 
 jobs:
   build:
+             - name: Préparer Rust pour AIMI ML
+        run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          sdkmanager --install "ndk;27.3.13750724"
     name: Build AAPS
     runs-on: ubuntu-latest
     steps:
