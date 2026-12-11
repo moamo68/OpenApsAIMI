@@ -20,10 +20,7 @@ on:
 
 jobs:
   build:
-             - name: Préparer Rust pour AIMI ML
-        run: |
-          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
-          sdkmanager --install "ndk;27.3.13750724"
+
     name: Build AAPS
     runs-on: ubuntu-latest
     steps:
@@ -226,6 +223,11 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Préparer Rust pour AIMI ML
+        run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          sdkmanager --install "ndk;27.3.13750724"
+
       - name: Build APKs
         env:
           # Eversense cloud client secret, read by plugins/eversense at build time. Without it an
@@ -248,6 +250,11 @@ jobs:
         run: |
           mv app/build/outputs/apk/${{ env.VARIANT_FLAVOR }}/${{ env.VARIANT_TYPE }}/*.apk aaps-${{ env.VERSION }}${{ env.VERSION_SUFFIX }}.apk
           mv wear/build/outputs/apk/${{ env.VARIANT_FLAVOR }}/${{ env.VARIANT_TYPE }}/*.apk aaps-wear-${{ env.VERSION }}${{ env.VERSION_SUFFIX }}.apk
+
+      - name: Vérifier le moteur Rust dans l’APK
+        run: |
+          apk="aaps-${VERSION}${VERSION_SUFFIX}.apk"
+          unzip -Z1 "$apk" | grep -Fx 'lib/arm64-v8a/libaimi_kernel.so'
 
       - name: Upload APKs to Google Drive
         run: |
@@ -348,3 +355,4 @@ jobs:
       workflow_name: 'Branch CI'
       keep_runs: 30
       keep_threshold: 10
+
